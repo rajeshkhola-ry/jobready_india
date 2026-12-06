@@ -28,8 +28,19 @@ jobs:
       - name: Flutter Pub Get
         run: flutter pub get
 
+      # Same command as deploy_web_root.ps1, so this build matches the one deployed by hand.
       - name: Build Web (Custom domain root path)
-        run: flutter build web --release -t lib/main_v1_1.dart --base-href "/" --no-tree-shake-icons
+        run: flutter build web --release -t lib/main_v1_1.dart --base-href "/"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Writes build/web/<route>/index.html with each page's own title,
+      # canonical and copy. Must run after the build; a non-zero exit fails the job.
+      - name: Pre-render per-route HTML
+        run: node scripts/prerender.js
 
       - name: Add SPA 404 fallback
         run: cp web/404.html build/web/404.html
