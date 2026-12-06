@@ -57,6 +57,7 @@ class ProductionFooter extends StatelessWidget {
               _FooterRouteLink(label: 'About Us', route: '/about'),
               _FooterRouteLink(label: 'Contact', route: '/contact'),
               _FooterRouteLink(label: 'Pricing', route: '/pricing'),
+              _FooterRouteLink(label: 'AI Mock Interview', route: '/ai-mock-interview'),
               _FooterRouteLink(label: 'FAQ', route: '/faq'),
               _FooterRouteLink(label: 'Help Center / Support', route: '/support'),
               _FooterManualLink(label: 'Manual', url: '/manual.html'),

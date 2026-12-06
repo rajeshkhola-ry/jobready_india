@@ -129,7 +129,7 @@ class _BlogPageState extends State<BlogPage> {
               context,
               title: 'AI Resume Builder India: Create Job-Ready Profiles Faster',
               summary: 'Learn how Indian job seekers can prepare ATS-ready resumes and respond to opportunities faster with the right tools.',
-              route: '/blog-detail',
+              route: '/blog/ai-resume-builder-india',
             ),
             const SizedBox(height: 12),
             _buildPostCard(

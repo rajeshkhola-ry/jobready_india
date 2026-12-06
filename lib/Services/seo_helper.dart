@@ -13,6 +13,27 @@ class SeoHelper {
 
   static const String baseUrl = 'https://getreadyjob.com';
 
+  /// The one form of a site path that the site serves with a 200: every page
+  /// except the root ends in '/'. scripts/prerender.js writes each public page
+  /// as <route>/index.html, so Firebase Hosting 301s '/merge' to '/merge/'; a
+  /// canonical, sitemap entry or internal link without the slash points at a
+  /// redirect. canonicalPath('/merge') and canonicalPath('/merge/') are both
+  /// '/merge/'; canonicalPath('/') is '/'.
+  static String canonicalPath(String path) {
+    var trimmed = path;
+    while (trimmed.length > 1 && trimmed.endsWith('/')) {
+      trimmed = trimmed.substring(0, trimmed.length - 1);
+    }
+    if (trimmed.isEmpty || trimmed == '/') {
+      return '/';
+    }
+    return '$trimmed/';
+  }
+
+  /// Absolute canonical URL for a site path, in the served form (see
+  /// [canonicalPath]).
+  static String canonicalUrl(String path) => '$baseUrl${canonicalPath(path)}';
+
   /// Applies title/meta/canonical/OG/Twitter tags for the current page.
   /// [path] is the site-relative route (e.g. '/govt-verifier') used to build
   /// the canonical and hreflang URLs. Pass [jsonLd] to also upsert a
@@ -25,7 +46,7 @@ class SeoHelper {
     Map<String, dynamic>? jsonLd,
     String? jsonLdKey,
   }) {
-    final url = path.startsWith('http') ? path : '$baseUrl$path';
+    final url = path.startsWith('http') ? path : canonicalUrl(path);
 
     html.document.title = title;
     upsertMetaTag(name: 'description', content: description);
@@ -46,7 +67,7 @@ class SeoHelper {
       upsertJsonLdScript(json: jsonLd, key: jsonLdKey ?? path);
     }
 
-    _syncStaticSeoDiv(title: title, description: description);
+    _syncStaticSeoDiv(title: title, description: description, path: path);
   }
 
   /// The `#grj-seo-static` div in web/index.html is a hidden, hardcoded
@@ -55,11 +76,27 @@ class SeoHelper {
   /// so every tool page was serving identical homepage text in its
   /// indexable DOM. This mirrors it to the current page's real title/
   /// description whenever [apply] runs, instead of leaving it frozen.
-  static void _syncStaticSeoDiv({required String title, required String description}) {
+  ///
+  /// Except on the page scripts/prerender.js wrote that copy for: there the
+  /// div already holds the page's full text (headings, how-to, FAQ), and
+  /// replacing it with a one-line title would throw away exactly what the
+  /// page is meant to rank on. After in-app navigation to another route the
+  /// copy no longer belongs, so it is replaced as before.
+  static void _syncStaticSeoDiv({
+    required String title,
+    required String description,
+    required String path,
+  }) {
     final container = html.document.getElementById('grj-seo-static');
     if (container == null) {
       return;
     }
+    final prerenderedFor = container.getAttribute('data-grj-route');
+    if (prerenderedFor != null && !path.startsWith('http') && prerenderedFor == canonicalPath(path)) {
+      return;
+    }
+    container.attributes.remove('data-grj-prerendered');
+    container.attributes.remove('data-grj-route');
     container.children.clear();
     final header = html.document.createElement('header');
     header.append(html.document.createElement('h1')..text = title);

@@ -187,7 +187,7 @@ class _HomePageV11State extends State<HomePageV11> {
 
   void _syncDocumentTitle() {
     try {
-      html.document.title = 'Govt Job Photo & Signature Resizer for SSC, UPSC, RRB | GetReadyJob';
+      html.document.title = 'GetReadyJob – Get Ready for Job with Free PDF & Photo Tools';
     } catch (_) {}
   }
 

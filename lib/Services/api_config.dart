@@ -100,9 +100,9 @@ class ApiConfig {
 
   // ==================== EXTERNAL APP LINKS ====================
   static const String websiteUrl = 'https://getreadyjob.com';
-  static const String supportEmailUrl = 'https://getreadyjob.com/support';
-  static const String privacyPolicyUrl = 'https://getreadyjob.com/privacy';
-  static const String termsOfServiceUrl = 'https://getreadyjob.com/terms';
+  static const String supportEmailUrl = 'https://getreadyjob.com/support/';
+  static const String privacyPolicyUrl = 'https://getreadyjob.com/privacy/';
+  static const String termsOfServiceUrl = 'https://getreadyjob.com/terms/';
 
   // Play Store / App Store Links
   static const String playStoreUrl =
