@@ -35,6 +35,24 @@
         ]
       },
       {
+        "source": "/main.dart.js*",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
+        "source": "/flutter.js",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
+        "regex": "^/[^.]*$",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
         "source": "/version.json",
         "headers": [
           { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }

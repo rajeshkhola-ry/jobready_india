@@ -299,6 +299,30 @@ const homeHtml = html.replace(HOME_FAQ_RE, function (match) {
 });
 if (!DRY_RUN) fs.writeFileSync(INDEX, homeHtml, 'utf8');
 
+/* ----------------------------------------------- main.dart.js version stamp ---- */
+
+// flutter_bootstrap.js loads main.dart.js?v=<entrypointVersion>. The source
+// holds the placeholder __GRJ_BUILD_VERSION__, and only tool/deploy_web.sh
+// ever replaced it - deploy_web_root.ps1, CI and a hand-run `firebase deploy`
+// did not - so every deploy shipped the same URL and browsers kept the old
+// script. The version is now a hash of the built main.dart.js: it changes
+// exactly when the code does, and re-running this script is harmless.
+const BOOTSTRAP = path.join(BUILD_DIR, 'flutter_bootstrap.js');
+const MAIN_JS = path.join(BUILD_DIR, 'main.dart.js');
+const VERSION_RE = /(var entrypointVersion = ')[^']*(';)/;
+if (!fs.existsSync(BOOTSTRAP) || !fs.existsSync(MAIN_JS)) {
+  fail('build/web/flutter_bootstrap.js or main.dart.js not found.');
+}
+const bootstrapSrc = fs.readFileSync(BOOTSTRAP, 'utf8');
+if (!VERSION_RE.test(bootstrapSrc)) {
+  fail('could not find `var entrypointVersion = \'...\';` in build/web/flutter_bootstrap.js.');
+}
+const buildVersion = require('crypto').createHash('sha256')
+  .update(fs.readFileSync(MAIN_JS)).digest('hex').slice(0, 12);
+if (!DRY_RUN) {
+  fs.writeFileSync(BOOTSTRAP, bootstrapSrc.replace(VERSION_RE, '$1' + buildVersion + '$2'), 'utf8');
+}
+
 /* -------------------------------------------------------------- report ---- */
 
 console.log('');
@@ -313,4 +337,6 @@ const rich = written.filter(function (w) { return w.content.indexOf('seo-content
 console.log('');
 console.log('    ' + rich + ' with full copy from seo-content/, ' +
             (written.length - rich) + ' on the title+description fallback');
+console.log('');
+console.log('    main.dart.js version stamp: ' + buildVersion);
 console.log('');

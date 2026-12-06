@@ -2,10 +2,10 @@
 {{flutter_build_config}}
 
 (function () {
-  // Replaced at deploy time (see tool/deploy_web.sh) with a fresh value derived
-  // from the git commit + timestamp, so main.dart.js's cache-busting query
-  // string actually changes on every deploy instead of staying pinned to
-  // whatever fixed string someone last hardcoded here.
+  // Replaced after every build by scripts/prerender.js with a hash of the
+  // built main.dart.js, so main.dart.js's cache-busting query string changes
+  // whenever the code does. (Only tool/deploy_web.sh used to replace it, and
+  // the deploy paths actually in use never ran that, so it shipped as-is.)
   var entrypointVersion = '__GRJ_BUILD_VERSION__';
   var builds = (_flutter.buildConfig && _flutter.buildConfig.builds) || [];
 

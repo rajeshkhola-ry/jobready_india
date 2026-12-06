@@ -1,6 +1,11 @@
-// GRJ Service Worker v20260819b
+// GRJ Service Worker v20261206a
 // Offline-first caching for zero-latency WASM execution
-const CACHE_NAME = 'grj-cache-v20260819b';
+//
+// CACHE_NAME CHANGE (6 Dec 2026): any edit to this file makes browsers install
+// the new worker, whose activate step deletes every other cache. Changing the
+// name here is what clears out the stale app code that the previous worker
+// had pinned (see the app-code rule in the fetch handler below).
+const CACHE_NAME = 'grj-cache-v20261206a';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -79,6 +84,21 @@ self.addEventListener('fetch', function (event) {
         });
       })
     );
+    return;
+  }
+
+  // App code: never from this cache. main.dart.js, its main.dart.js_N.part.js
+  // chunks, flutter.js and flutter_bootstrap.js keep the same names in every
+  // build, so cache-first served a returning visitor the first copy it ever
+  // fetched, indefinitely, whatever had been deployed since. On 6 Dec 2026
+  // that kept the pre-fix router running on getreadyjob.com (deep links
+  // rewritten to "/") while a fresh host showed the fixed build. These go to
+  // the network with cache: 'no-cache', which makes the browser revalidate
+  // by ETag (a 304 when nothing changed) even if its HTTP cache still holds a
+  // copy from before firebase.json sent no-cache for them - the .part.js
+  // chunks carry no ?v= of their own.
+  if (/\/(main\.dart\.js[^/]*|flutter\.js|flutter_bootstrap\.js)$/.test(reqUrl.pathname)) {
+    event.respondWith(fetch(new Request(request, { cache: 'no-cache' })));
     return;
   }
 
