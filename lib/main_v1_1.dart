@@ -1,3 +1,4 @@
+import 'dart:js' as js;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -24,6 +25,7 @@ import 'Pages/system_check_page.dart';
 import 'Pages/terms_conditions_page.dart';
 import 'Pages/testimonials_page.dart';
 import 'Pages/user_dashboard_page.dart';
+import 'Services/seo_helper.dart';
 import 'Pages/compression_tool_page.dart' deferred as compressionToolPage;
 import 'Pages/convert_tool_page.dart' deferred as convertToolPage;
 import 'Pages/extract_tool_page.dart' deferred as extractToolPage;
@@ -100,6 +102,39 @@ class JobReadyV11App extends StatefulWidget {
 class _JobReadyV11AppState extends State<JobReadyV11App> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   final _BootRouteObserver _routeObserver = _BootRouteObserver();
+  Set<String> _routeKeys = const <String>{};
+
+  // DEEP LINKS USED TO LAND ON HOME (6 Dec 2026).
+  //
+  // scripts/prerender.js writes every public page as build/web/<route>/index.html,
+  // so Firebase Hosting answers /ai-mock-interview with a 301 to
+  // /ai-mock-interview/ and serves that. The browser therefore boots the app at
+  // '/ai-mock-interview/', a name the route table (keyed '/ai-mock-interview')
+  // did not have. The initial route fell back to Home, the post-boot correction
+  // pushed the same slash-suffixed name, that missed too, onUnknownRoute built
+  // HomePageV11 again, and the address bar and title followed it back to '/'.
+  //
+  // Route names are now matched with the trailing slash (and any query) ignored,
+  // and every route is shown in the browser in its served, trailing-slash form,
+  // so the URL a visitor lands on is the URL they keep.
+
+  /// The route-table key for [name]: '/merge', '/merge/' and '/merge/?a=1'
+  /// all give '/merge'.
+  static String _routeKey(String name) {
+    var path = name.split('?').first.split('#').first;
+    while (path.length > 1 && path.endsWith('/')) {
+      path = path.substring(0, path.length - 1);
+    }
+    return path.isEmpty ? '/' : path;
+  }
+
+  /// The name the browser shows for [name]: the served form of the path,
+  /// with any query string kept.
+  static String _displayName(String name) {
+    final queryStart = name.indexOf('?');
+    final query = queryStart == -1 ? '' : name.substring(queryStart);
+    return SeoHelper.canonicalPath(_routeKey(name)) + query;
+  }
 
   @override
   void initState() {
@@ -125,19 +160,29 @@ class _JobReadyV11AppState extends State<JobReadyV11App> {
         Future.delayed(const Duration(milliseconds: 400), () {
           if (!mounted) return;
           try {
+            final requestedKey = _routeKey(requestedPath);
             final actualRouteName = _routeObserver.currentRouteName;
-            if (actualRouteName != null && actualRouteName != requestedPath) {
+            if (actualRouteName != null &&
+                _routeKey(actualRouteName) != requestedKey &&
+                _routeKeys.contains(requestedKey)) {
               _navigatorKey.currentState?.pushNamedAndRemoveUntil(
                 requestedPath,
                 (route) => false,
               );
-            } else {
+            } else if (_routeKeys.contains(requestedKey)) {
               // Navigator's own route is already correct - but the address
               // bar can still independently disagree as a leftover cosmetic
               // artifact of the same boot race, so patch that too if needed.
+              // The existing history state is kept: Flutter's own back/forward
+              // bookkeeping lives in it.
+              final expectedPath = SeoHelper.canonicalPath(requestedKey);
               final currentPath = html.window.location.pathname;
-              if (currentPath != null && currentPath != requestedPath) {
-                html.window.history.replaceState(null, '', requestedPath);
+              if (currentPath != null && currentPath != expectedPath) {
+                html.window.history.replaceState(
+                  html.window.history.state,
+                  '',
+                  expectedPath + (html.window.location.search ?? ''),
+                );
               }
             }
           } catch (_) {
@@ -168,6 +213,7 @@ class _JobReadyV11AppState extends State<JobReadyV11App> {
         '/about': (_) => const AboutPage(),
         '/blog': (_) => const BlogPage(),
         '/blog-detail': (_) => const BlogDetailPage(),
+        '/blog/ai-resume-builder-india': (_) => const BlogDetailPage(),
         '/contact': (_) => const ContactPage(),
         '/pricing': (_) => const PricingPage(),
         '/faq': (_) => const FaqPage(),
@@ -320,6 +366,7 @@ class _JobReadyV11AppState extends State<JobReadyV11App> {
         '/system-check': (_) => const SystemCheckPage(),
         '/dashboard': (_) => const UserDashboardPage(),
     };
+    _routeKeys = routeTable.keys.toSet();
 
     // Routes backed by `deferred as` imports (DeferredRoutePage). dart2js's
     // deferred-library loader is not safely usable until the engine has
@@ -490,7 +537,19 @@ class _JobReadyV11AppState extends State<JobReadyV11App> {
           ),
         ),
       ),
-      routes: routeTable,
+      // No `routes:` map: Navigator would match it before onGenerateRoute,
+      // by exact name only, and show '/merge' where the site serves '/merge/'.
+      onGenerateRoute: (RouteSettings settings) {
+        final name = settings.name ?? '/';
+        final builder = routeTable[_routeKey(name)];
+        if (builder == null) {
+          return null;
+        }
+        return MaterialPageRoute<void>(
+          builder: builder,
+          settings: RouteSettings(name: _displayName(name), arguments: settings.arguments),
+        );
+      },
       onGenerateInitialRoutes: (String initialRouteName) {
         // Avoid Navigator.defaultGenerateInitialRoutes' behavior of always
         // constructing the '/' (Home) route first in the background for any
@@ -498,16 +557,9 @@ class _JobReadyV11AppState extends State<JobReadyV11App> {
         // its side effects, including its own document.title update) even
         // when the user never sees it, racing with the real target page's SEO
         // metadata. Build only the actually-requested route instead.
-        final normalized = initialRouteName.isEmpty ? '/' : initialRouteName;
-
-        // Exception: a deferred tool route can't be built directly here (see
-        // deferredRoutes above) - boot to Home instead. _JobReadyV11AppState.
-        // initState()'s existing post-frame correction below will see that
-        // the Navigator's actual route ('/') doesn't match the originally
-        // requested path and will pushNamedAndRemoveUntil() the real target
-        // once the engine has safely finished booting - the same code path
-        // a normal in-app link click already uses successfully.
-        if (deferredRoutes.contains(normalized)) {
+        final key = _routeKey(initialRouteName);
+        final builder = routeTable[key];
+        if (builder == null) {
           return <Route<dynamic>>[
             MaterialPageRoute<void>(
               builder: routeTable['/']!,
@@ -516,11 +568,18 @@ class _JobReadyV11AppState extends State<JobReadyV11App> {
           ];
         }
 
-        final builder = routeTable[normalized];
+        // A deferred tool route can't be built directly here (see
+        // deferredRoutes above). It used to boot to Home and rely on the
+        // post-frame correction in initState() to push the real page, which
+        // put Home on screen, and '/' in the address bar, in the meantime.
+        // It now boots straight to its own name behind a short holding page
+        // that builds the deferred route once the engine has painted.
         return <Route<dynamic>>[
           MaterialPageRoute<void>(
-            builder: builder ?? routeTable['/']!,
-            settings: RouteSettings(name: builder != null ? normalized : '/'),
+            builder: deferredRoutes.contains(key)
+                ? (_) => _BootDeferredRoute(builder: builder)
+                : builder,
+            settings: RouteSettings(name: _displayName(initialRouteName)),
           ),
         ];
       },
@@ -536,26 +595,87 @@ class _JobReadyV11AppState extends State<JobReadyV11App> {
 /// _JobReadyV11AppState.initState() - can settle back to the correct value
 /// even when the wrong page widget is what's actually mounted). Used as the
 /// source of truth for the one-time post-boot correction.
+///
+/// It also tells web/index.html which route is now showing (grjApplySeo), so
+/// the title, description and canonical follow in-app navigation. Before, that
+/// script only listened for popstate, which pushState never fires, and pages
+/// that set no metadata of their own kept the previous page's. A page that
+/// does set its own (SeoHelper.apply in initState) builds after this runs, so
+/// its values still win.
 class _BootRouteObserver extends NavigatorObserver {
   String? currentRouteName;
 
+  void _setCurrent(String? name) {
+    if (name == null) {
+      return;
+    }
+    currentRouteName = name;
+    try {
+      if (js.context.hasProperty('grjApplySeo')) {
+        js.context.callMethod('grjApplySeo', [name]);
+      }
+    } catch (_) {
+      // Metadata sync is best-effort; never let it break navigation.
+    }
+  }
+
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    currentRouteName = route.settings.name;
+    _setCurrent(route.settings.name);
   }
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    currentRouteName = newRoute?.settings.name ?? currentRouteName;
+    _setCurrent(newRoute?.settings.name);
   }
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    currentRouteName = previousRoute?.settings.name ?? currentRouteName;
+    _setCurrent(previousRoute?.settings.name);
   }
 
   @override
   void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    currentRouteName = previousRoute?.settings.name ?? currentRouteName;
+    _setCurrent(previousRoute?.settings.name);
+  }
+}
+
+/// Holding page for a deep-linked deferred route: one plain frame first, then
+/// the real DeferredRoutePage, so dart2js's deferred loader is never started
+/// before the engine has painted (see deferredRoutes in build()). The delay
+/// matches the one the old post-boot correction relied on.
+class _BootDeferredRoute extends StatefulWidget {
+  const _BootDeferredRoute({required this.builder});
+
+  final WidgetBuilder builder;
+
+  @override
+  State<_BootDeferredRoute> createState() => _BootDeferredRouteState();
+}
+
+class _BootDeferredRouteState extends State<_BootDeferredRoute> {
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future<void>.delayed(const Duration(milliseconds: 400), () {
+        if (mounted) {
+          setState(() => _ready = true);
+        }
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_ready) {
+      return widget.builder(context);
+    }
+    return const Scaffold(
+      backgroundColor: Color(0xFFF8FAFC),
+      body: Center(child: CircularProgressIndicator()),
+    );
   }
 }

@@ -9,9 +9,9 @@ class AboutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return const SiteContentPage(
       title: 'About GETREADYJOB',
-      intro: 'GETREADYJOB is building practical software for resumes, documents, PDF workflows, and professional productivity. The goal is to help users move faster with clean, reliable tools that feel simple to use.',
+      intro: 'GETREADYJOB, short for Get Ready for Job, is building practical software for resumes, documents, PDF workflows, and professional productivity. The goal is to help users move faster with clean, reliable tools that feel simple to use.',
       seoTitle: 'About GetReadyJob — Free Document Tools & Career Platform',
-      seoDescription: 'Learn about GetReadyJob, a free browser-based document, photo, and career preparation toolkit built for job seekers worldwide.',
+      seoDescription: 'GetReadyJob is a free, browser-based toolkit for job seekers: govt form photos and signatures, PDF tools, an ATS resume builder and mock interview practice.',
       canonicalPath: '/about',
       highlights: ['Our Mission', 'Our Vision', 'Why GETREADYJOB', 'Our Story'],
       sections: [

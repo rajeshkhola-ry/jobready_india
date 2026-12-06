@@ -247,7 +247,7 @@ class _PdfEditPageState extends State<PdfEditPage> {
     super.initState();
     SeoHelper.apply(
       title: 'Edit PDF Online Free — Edit Text, Pages & Protect PDF Documents | GetReadyJob',
-      description: 'Edit PDF text and pages, add protection, and save changes directly in your browser for free. No account, no server upload, no watermark.',
+      description: 'Edit PDF text and pages, add protection, and save changes in your browser for free. Text recognition on scanned pages is done on our server. No account, no watermark.',
       path: '/pdf-edit',
       keywords: 'edit PDF online free, PDF editor no watermark, protect PDF password online, edit PDF text free, online PDF editor tool',
     );

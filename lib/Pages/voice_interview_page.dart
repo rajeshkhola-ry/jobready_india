@@ -94,10 +94,10 @@ class _VoiceInterviewPageState extends State<VoiceInterviewPage> with SingleTick
   void initState() {
     super.initState();
     SeoHelper.apply(
-      title: 'AI Voice Mock Interview Practice & Preparation Online | GetReadyJob',
-      description: 'Practice real-time voice AI mock interviews with instant scoring and feedback. Prepare for SSC, Banking, IT, and HR job interviews online.',
+      title: 'AI Mock Interview – Free Voice Practice | GetReadyJob',
+      description: 'Try an AI mock interview free: hear each question, answer by voice in up to 20 seconds, and get clarity, confidence and content scores with feedback.',
       path: '/ai-mock-interview',
-      keywords: 'voice ai interview practice, ai mock interview online free, speech to text interview prep, govt job interview practice, getreadyjob interview',
+      keywords: 'ai mock interview, free mock interview, ai interview practice, voice mock interview, govt job interview practice, bank interview practice',
     );
     _pulseController = AnimationController(
       vsync: this,

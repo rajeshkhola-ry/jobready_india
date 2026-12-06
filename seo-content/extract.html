@@ -19,7 +19,7 @@
   <section aria-label="Scanned PDFs and OCR">
     <h2>Scanned PDFs, and what OCR actually costs</h2>
     <p>If the page is an image, every page has to be rendered and read by a text-recognition engine. We use Google Cloud Vision for this, and it is a paid service that charges per page. That has two consequences worth stating plainly rather than burying.</p>
-    <p><strong>Your file is sent to our server for this step.</strong> Pages are rasterized and sent over an encrypted connection to be read, then deleted as soon as the result comes back. Nothing is retained, backed up or reviewed by anyone. But a scanned PDF does leave your device, and if it is an identity document you should decide that knowingly.</p>
+    <p><strong>Your file is sent to our server for this step.</strong> It travels over an encrypted connection, and its pages are read by Google Cloud Vision. So a scanned PDF does leave your device, and if it is an identity document you should decide that knowingly.</p>
     <p><strong>OCR is a paid-plan feature.</strong> Free use covers everything on this page except this one step. The 7-Day plan includes 50 OCR pages a month, Monthly 200, and Yearly and Lifetime 300 each, shared between scanned-PDF text extraction and scanned-to-Word conversion. The pool resets on the 1st of each month.</p>
     <p>The reason for the limit is simply that the pages cost money to read. Everything that can be done for nothing on your own device is done that way and is not metered.</p>
   </section>
@@ -40,7 +40,7 @@
       <dd>Try to select a line of text in any PDF reader. If it highlights, no OCR is needed. If it does not, the page is an image and OCR is the only way to read it.</dd>
 
       <dt>Is my file uploaded anywhere?</dt>
-      <dd>Not for a PDF that already has text — that runs entirely in your browser. A scanned PDF is sent to our server for recognition, then deleted as soon as the result is returned.</dd>
+      <dd>Not for a PDF that already has text — that runs entirely in your browser. A scanned PDF is sent to our server, and its pages are read by Google Cloud Vision.</dd>
 
       <dt>How many OCR pages do I get?</dt>
       <dd>50 a month on the 7-Day plan, 200 on Monthly, and 300 on Yearly and Lifetime. The allowance is shared with scanned-to-Word conversion and resets on the 1st of each month.</dd>

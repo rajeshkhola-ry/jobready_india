@@ -308,7 +308,7 @@ class _ConvertToolPageState extends State<ConvertToolPage> {
     const title = 'Free AI Resume Converter & ATS Formatter India | PDF to Word & ATS Scan';
     const description = 'Convert resume PDF to Word, extract ATS text, and format bio-data instantly. 100% Free & Secure Online Resume Converter for Indian Job Seekers.';
     const keywords = 'resume converter India, PDF to Word India, ATS formatter, ATS scan, bio-data converter, free online resume converter';
-    const url = 'https://getreadyjob.com/convert';
+    final url = SeoHelper.canonicalUrl('/convert');
 
     document.title = title;
     SeoHelper.upsertMetaTag(name: 'description', content: description);
@@ -321,7 +321,7 @@ class _ConvertToolPageState extends State<ConvertToolPage> {
 
     SeoHelper.upsertLinkTag(rel: 'canonical', href: url);
     SeoHelper.upsertLinkTag(rel: 'alternate', href: url, hreflang: 'x-default');
-    SeoHelper.upsertLinkTag(rel: 'alternate', href: 'https://getreadyjob.com/en-in/convert', hreflang: 'en-in');
+    SeoHelper.upsertLinkTag(rel: 'alternate', href: url, hreflang: 'en-in');
 
     SeoHelper.upsertJsonLdScript(
       key: 'converter',

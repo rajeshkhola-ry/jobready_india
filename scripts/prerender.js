@@ -30,6 +30,18 @@
   is absent the page falls back to the route's title + description, plus its FAQ
   if routeSeo defines one.
 
+  TRAILING SLASH (6 Dec 2026). Because each page is a directory with an
+  index.html, Firebase Hosting 301s /merge to /merge/ and serves /merge/. The
+  canonical, og:url and hreflang links therefore use the trailing-slash URL -
+  the one that answers 200 - and so do web/sitemap.xml and internal links.
+
+  STRUCTURED DATA. The homepage's FAQPage JSON-LD (id grj-home-faq-schema) is
+  dropped from every other page, because those questions are not on it. Each
+  page instead gets FAQPage markup built from the FAQ it visibly shows (the
+  <dt>/<dd> pairs in its static block), so the markup can never drift from the
+  page. The homepage's own FAQ markup is rebuilt the same way from its visible
+  FAQ.
+
   Usage:  node scripts/prerender.js            (from the project root)
           node scripts/prerender.js --dry-run  (report only, write nothing)
 */
@@ -124,6 +136,40 @@ function replaceAttr(source, pattern, replacement, label, route) {
   return source.replace(pattern, replacement);
 }
 
+// Plain text of an HTML fragment, for JSON-LD: tags dropped, the entities
+// this site's copy uses decoded, whitespace collapsed.
+function textOf(fragment) {
+  const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', mdash: '\u2014', ndash: '\u2013', rarr: '\u2192', times: '\u00d7', hellip: '\u2026' };
+  return String(fragment)
+    .replace(/<[^>]*>/g, '')
+    .replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(Number(n)); })
+    .replace(/&#x([0-9a-f]+);/gi, function (_, n) { return String.fromCharCode(parseInt(n, 16)); })
+    .replace(/&([a-z]+);/gi, function (m, name) { return Object.prototype.hasOwnProperty.call(named, name) ? named[name] : m; })
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// FAQPage JSON-LD for the FAQ a block visibly shows, or '' if it shows none.
+function faqSchemaFor(blockHtml, id) {
+  const section = /<section aria-label="FAQ">([\s\S]*?)<\/section>/.exec(blockHtml);
+  if (!section) return '';
+  const pairs = [];
+  const re = /<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g;
+  let m;
+  while ((m = re.exec(section[1])) !== null) {
+    pairs.push({ '@type': 'Question', name: textOf(m[1]), acceptedAnswer: { '@type': 'Answer', text: textOf(m[2]) } });
+  }
+  if (!pairs.length) return '';
+  const json = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: pairs })
+    .replace(/<\//g, '<\\/');
+  return '<script type="application/ld+json" id="' + id + '">' + json + '</script>';
+}
+
+const HOME_FAQ_RE = /[ \t]*<script type="application\/ld\+json" id="grj-home-faq-schema">[\s\S]*?<\/script>\r?\n?/;
+if (!HOME_FAQ_RE.test(html)) {
+  fail('could not find <script id="grj-home-faq-schema"> in index.html.');
+}
+
 function staticBlockFor(entry, route) {
   const slug = route.replace(/^\//, '').replace(/\//g, '-');
   const file = path.join(CONTENT_DIR, slug + '.html');
@@ -190,12 +236,24 @@ function render(entry, route, canonical) {
     'twitter:description', route);
   page = replaceAttr(page, /<link rel="canonical" href="[^"]*">/,
     '<link rel="canonical" href="' + canonical + '">', 'the canonical link', route);
+  // The template's hreflang alternates all point at the homepage; on any other
+  // page that contradicts its canonical.
+  page = page.replace(/(<link rel="alternate" href=")[^"]*(" hreflang="[^"]*")/g, '$1' + canonical + '$2');
+
+  page = page.replace(HOME_FAQ_RE, '');
+  const faqSchema = faqSchemaFor(block.html, 'grj-tool-faq-schema');
+  if (faqSchema) {
+    page = page.replace('</head>', '  ' + faqSchema + HOST_EOL + '</head>');
+  }
 
   // data-grj-prerendered tells the in-body fallback script to leave this alone.
   // Without it that script would overwrite the copy below with the one-line
-  // title+description version the moment the page loads.
+  // title+description version the moment the page loads. data-grj-route says
+  // which page the copy belongs to, so SeoHelper (Dart) and applySeo() keep it
+  // on this page and replace it only after in-app navigation elsewhere.
   page = page.replace(STATIC_BLOCK_RE,
-    '<div id="grj-seo-static" data-grj-prerendered="1">' + toHostEol(block.html) + '</div>');
+    '<div id="grj-seo-static" data-grj-prerendered="1" data-grj-route="' + route + '/">' +
+    toHostEol(block.html) + '</div>');
 
   return { page: page, source: block.source };
 }
@@ -218,7 +276,7 @@ routeSeo.forEach(function (entry, index) {
     }
     seen.set(route, index);
 
-    const canonical = paths.length === 1 ? ORIGIN + route : (entry.url || ORIGIN + route);
+    const canonical = paths.length === 1 ? ORIGIN + route + '/' : (entry.url || ORIGIN + route + '/');
     const out = render(entry, route, canonical);
     const dest = path.join(BUILD_DIR, route.replace(/^\//, ''), 'index.html');
 
@@ -229,6 +287,17 @@ routeSeo.forEach(function (entry, index) {
     written.push({ route: route, canonical: canonical, title: entry.title, content: out.source });
   });
 });
+
+/* ---------------------------------------------------- homepage FAQ markup ---- */
+
+const homeBlock = STATIC_BLOCK_RE.exec(html)[2];
+const homeFaq = faqSchemaFor(homeBlock, 'grj-home-faq-schema');
+if (!homeFaq) fail('the homepage static block shows no FAQ to build its FAQ markup from.');
+const homeHtml = html.replace(HOME_FAQ_RE, function (match) {
+  const indent = /^[ \t]*/.exec(match)[0];
+  return indent + homeFaq + HOST_EOL;
+});
+if (!DRY_RUN) fs.writeFileSync(INDEX, homeHtml, 'utf8');
 
 /* -------------------------------------------------------------- report ---- */
 

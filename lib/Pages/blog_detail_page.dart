@@ -21,7 +21,7 @@ class _BlogDetailPageState extends State<BlogDetailPage> {
     const title = 'AI Resume Builder India: Create Job-Ready Profiles Faster';
     const description = 'Learn how Indian professionals can use AI resume builder tools, ATS-friendly formatting, and smart converter workflows to improve interview readiness.';
     const path = '/blog/ai-resume-builder-india';
-    const url = '${SeoHelper.baseUrl}$path';
+    final url = SeoHelper.canonicalUrl(path);
 
     SeoHelper.apply(
       title: title,
