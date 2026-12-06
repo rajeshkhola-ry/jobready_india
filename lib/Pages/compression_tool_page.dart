@@ -74,7 +74,7 @@ class _CompressionToolPageState extends State<CompressionToolPage> {
     _applyVoiceCommandTargetSize();
     SeoHelper.apply(
       title: 'Free PDF Compressor Online — Reduce PDF File Size Without Losing Quality | GetReadyJob',
-      description: 'Compress PDF files online free to any target size in KB or MB while keeping document quality. Fast, secure, browser-based PDF size reducer — no upload, no signup.',
+      description: 'Compress PDF files online free to any target size in KB or MB while keeping document quality. Compression runs on our server. No signup needed.',
       path: '/compress',
       keywords: 'compress PDF online free, reduce PDF file size, PDF size reducer, PDF compressor no watermark, shrink PDF file size online',
     );

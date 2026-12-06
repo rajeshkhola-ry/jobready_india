@@ -32,7 +32,7 @@ class _PdfToolsPageState extends State<PdfToolsPage> {
     _checkUploadedFiles();
     SeoHelper.apply(
       title: 'All-in-One PDF Tools — Convert, Compress, Merge, Split, Edit & OCR Free | GetReadyJob',
-      description: 'Complete free PDF toolkit: convert, compress, merge, split, edit, and OCR scanned PDFs to searchable text — all 100% browser-based with no file upload.',
+      description: 'Free PDF toolkit: convert, compress, merge, split, edit, and OCR scanned PDFs to searchable text. Merge, split and editing run in your browser; compression, conversion and OCR process the file on our server.',
       path: '/pdf-tools',
       keywords: 'free PDF tools online, all in one PDF toolkit, PDF utility suite free, online PDF tools no signup, PDF tools India global',
     );

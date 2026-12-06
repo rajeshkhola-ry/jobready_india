@@ -17,8 +17,8 @@
   <section aria-label="Where your file goes">
     <h2>Where your file goes</h2>
     <p>This one is worth being plain about, because many of the people using it are compressing an Aadhaar card or a marksheet.</p>
-    <p><strong>Compression runs on our server, not in your browser.</strong> Squeezing a PDF to a precise kilobyte target needs Ghostscript, which cannot run inside a web page. So your file is sent over an encrypted connection to our processing server, written to a temporary working directory, compressed, and deleted as soon as the result is sent back to you.</p>
-    <p>It is not retained, not backed up, not reviewed by anyone, not linked to an account, and not used for anything other than producing the file you asked for. But it does leave your device, and you should know that before you upload an identity document.</p>
+    <p><strong>Compression runs on our server, not in your browser.</strong> Squeezing a PDF to a precise kilobyte target needs Ghostscript, which cannot run inside a web page. So your file is sent over an encrypted connection to our server and compressed there.</p>
+    <p>That means the file does leave your device, and you should know that before you upload an identity document.</p>
     <p>If that matters to you for a particular file, several of our other tools never send anything anywhere: <a href="https://getreadyjob.com/merge/">merging</a>, splitting, <a href="https://getreadyjob.com/privacy-masker/">Aadhaar and PAN masking</a>, the <a href="https://getreadyjob.com/fraud-seal/">purpose watermark</a> and standard <a href="https://getreadyjob.com/govt-verifier/">photo and signature resizing</a> all run entirely in your browser.</p>
   </section>
 
@@ -41,7 +41,7 @@
       <dd>Yes. Enter the target in KB or MB and the compressor works down to it in several passes. If it cannot reach the target without ruining the document, it says so and tells you what it managed.</dd>
 
       <dt>Is my file uploaded to a server?</dt>
-      <dd>Yes, for this tool. Compression needs software that cannot run in a browser, so the file is sent over an encrypted connection, processed, and deleted as soon as the result is returned. Nothing is retained, backed up or reviewed by anyone.</dd>
+      <dd>Yes, for this tool. Compression needs software that cannot run in a browser, so the file is sent over an encrypted connection to our server and compressed there.</dd>
 
       <dt>Is it free?</dt>
       <dd>Yes, up to 100 compressions a day. No account is needed and there is no watermark on the result.</dd>
