@@ -194,6 +194,24 @@ class _BusinessAndSocialBlock extends StatelessWidget {
             _FooterSocialLink(label: 'Instagram', url: ApiConfig.socialLinks['instagram']!),
           ],
         ),
+        const SizedBox(height: 8),
+        const Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              'More from Druta Systems: ',
+              style: TextStyle(
+                color: Color(0xFF94A3B8),
+                fontSize: 12,
+                height: 1.5,
+              ),
+            ),
+            _FooterSocialLink(
+              label: 'TheClipEditor - free online video editor',
+              url: 'https://www.theclipeditor.com/',
+            ),
+          ],
+        ),
       ],
     );
   }

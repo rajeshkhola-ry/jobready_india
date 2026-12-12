@@ -791,6 +791,20 @@
     #grj-seo-static section { border-top: 1px solid #e6e6ec; }
     #grj-seo-static dt { font-weight: 600; margin-top: 14px; color: #16161c; }
     #grj-seo-static dd { margin: 4px 0 0; color: #4a4a55; }
+    /* Sister-product links, outside #grj-seo-static so the per-route rewrites leave them alone. */
+    #grj-site-footer {
+      box-sizing: border-box;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 16px 20px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #ffffff;
+      color: #4a4a55;
+      font-size: 14px;
+      line-height: 1.65;
+      border-top: 1px solid #e6e6ec;
+    }
+    #grj-site-footer a { color: #1d4ed8; }
   </style>
 </head>
 <body>
@@ -867,6 +881,9 @@
       </section>
     </main>
   </div>
+  <footer id="grj-site-footer">
+    <p>More from Druta Systems: <a href="https://www.theclipeditor.com/">TheClipEditor - free online video editor</a> &middot; <a href="https://drutasystems.com/">Druta Systems</a></p>
+  </footer>
   <script>
     // Rewrites the crawler-fallback div above to match the current route,
     // using the same routeSeo data already resolved for the meta tags
